@@ -1136,12 +1136,16 @@ function renderConfig(){
       <!-- ── PLANO FIDELIDADE ── -->
       <div class="config-sec">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:11px;border-bottom:1px solid var(--border)">
-          <h2 style="margin:0;padding:0;border:none">🤝 Plano Fidelidade</h2>
+          <h2 style="margin:0;padding:0;border:none">🤝 Plano promocional</h2>
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px">
             <input type="checkbox" id="cf-fid-on" ${c.fidOn!==false?'checked':''} style="accent-color:var(--accent);width:16px;height:16px"> Habilitado
           </label>
         </div>
-        <p style="font-size:13px;color:var(--text2)">Quando desabilitado, a opção de fidelidade não aparece na página pública.</p>
+        <p style="font-size:13px;color:var(--text2)">Quando desabilitado, a opção promocional não aparece na página pública.</p>
+        <div class="form-grid" style="margin-top:10px">
+          <div class="field full"><label>Nome do plano (aparece para o aluno)</label><input id="cf-fid-nome" value="${escH(c.fidNome||FID_NOME_PADRAO)}" placeholder="Ex: Plano OrtoFlix"/></div>
+          <div class="field full"><label>Quem tem direito (texto para o aluno)</label><textarea id="cf-fid-eleg" rows="2" placeholder="Ex: Exclusivo para assinantes da OrtoFlix.">${escH(c.fidElegivel||FID_ELEG_PADRAO)}</textarea></div>
+        </div>
       </div>
 
       <!-- ── PIX À VISTA ── -->
@@ -1250,6 +1254,8 @@ async function saveConfig(){
     nomePix:document.getElementById('cf-pixnome').value.trim(),
     // Fidelidade
     fidOn: document.getElementById('cf-fid-on').checked,
+    fidNome: document.getElementById('cf-fid-nome').value.trim()||FID_NOME_PADRAO,
+    fidElegivel: document.getElementById('cf-fid-eleg').value.trim()||FID_ELEG_PADRAO,
     // PIX à vista
     avistaOn: document.getElementById('cf-avista-on').checked,
     vAvista:parseFloat(document.getElementById('cf-v-avista').value)||0,
@@ -1290,6 +1296,10 @@ async function saveConfig(){
 // ══════════════════════════════════════════════════════
 // PÁGINA PÚBLICA
 // ══════════════════════════════════════════════════════
+const FID_NOME_PADRAO='Plano Fidelidade', FID_ELEG_PADRAO='Exclusivo para participantes dos cursos 2025/2026 do Prof. Felipe Cerqueira ou assinantes da OrtoFlix.';
+function escH(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fidNome(c){return ((c&&c.fidNome)||'').trim()||FID_NOME_PADRAO;}
+function fidElig(c){return ((c&&c.fidElegivel)||'').trim()||FID_ELEG_PADRAO;}
 let pubCurso=null, pubCursoId=null, pubPgto='avista', pubFidelidade='nao', pubNome='', pubInscId='', pubAceitePix=false, pubAceiteCancel=false;
 
 function showErroCurso(){
@@ -1357,8 +1367,8 @@ function renderPublicForm(){
           ${c.cartao2On!==false?`<div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px"><span style="font-size:13px;font-weight:600">Cartão de crédito (até ${c.cartao2N||10}x${jurosTxt(c.cartao2Juros)})</span><span style="font-weight:700;font-family:'Syne',sans-serif;color:var(--accent);font-size:15px">${fmtBRL(c.vCartao)}</span></div>`:''}
         </div>
         ${c.fidOn!==false?`<div style="padding:10px;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.35);border-radius:8px;font-size:13px;color:#e2d9ff">
-          🤝 <strong>Plano Fidelidade (5% off):</strong>${c.avistaOn!==false?' PIX à vista '+fmtBRL(c.fAvista):''}${c.pixParcOn?' · PIX '+(c.pixN||3)+'x '+fmtBRL(c.fPix3x):''}${c.cartao2On!==false?' · Cartão '+(c.cartao2N||10)+'x'+jurosTxt(c.cartao2Juros)+' '+fmtBRL(c.fCartao):''}<br>
-          <em style="font-size:12px;font-weight:400;opacity:.85">Exclusivo para participantes dos cursos 2025/2026 do Prof. Felipe Cerqueira ou assinantes da OrtoFlix.</em>
+          🤝 <strong>${escH(fidNome(c))}:</strong>${c.avistaOn!==false?' PIX à vista '+fmtBRL(c.fAvista):''}${c.pixParcOn?' · PIX '+(c.pixN||3)+'x '+fmtBRL(c.fPix3x):''}${c.cartao2On!==false?' · Cartão '+(c.cartao2N||10)+'x'+jurosTxt(c.cartao2Juros)+' '+fmtBRL(c.fCartao):''}<br>
+          <em style="font-size:12px;font-weight:400;opacity:.85">${escH(fidElig(c))}</em>
         </div>`:''}
       </div>
 
@@ -1370,12 +1380,13 @@ function renderPublicForm(){
         <div class="field"><label>Instagram</label><input id="pf-insta" placeholder="@seuusuario"/></div>
         <div class="field"><label>Você é:</label><select id="pf-perfil"><option value="formado">Fisioterapeuta formado</option><option value="estudante">Estudante</option></select></div>
         <div class="field"><label>Faculdade</label><input id="pf-fac" placeholder="Nome da faculdade"/></div>
-        ${c.fidOn!==false?`<div class="field full"><label>Plano Fidelidade</label>
+        ${c.fidOn!==false?`<div class="field full"><label>${escH(fidNome(c))}</label>
           <div class="radio-group" id="radio-fid">
             <label class="radio-opt selected" onclick="selectFid(this,'nao')"><input type="radio" name="fid" style="display:none" checked> Não se aplica</label>
-            <label class="radio-opt" onclick="selectFid(this,'sim')"><input type="radio" name="fid" style="display:none"> 🤝 Sou assinante OrtoFlix ou fiz curso em 2025/2026</label>
+            <label class="radio-opt" onclick="selectFid(this,'sim')"><input type="radio" name="fid" style="display:none"> 🤝 Tenho direito ao ${escH(fidNome(c))}</label>
           </div>
-          <p id="fid-aviso" style="display:none;font-size:12px;color:#e2d9ff;margin-top:6px;padding:8px 12px;background:rgba(139,92,246,.15);border-radius:6px;border:1px solid rgba(139,92,246,.35)">⚠️ O desconto fidelidade será verificado manualmente. Caso não seja comprovado, a inscrição não será validada.</p>
+          <p style="font-size:12px;color:var(--text2);margin-top:6px">${escH(fidElig(c))}</p>
+          <p id="fid-aviso" style="display:none;font-size:12px;color:#e2d9ff;margin-top:6px;padding:8px 12px;background:rgba(139,92,246,.15);border-radius:6px;border:1px solid rgba(139,92,246,.35)">⚠️ O desconto do ${escH(fidNome(c))} será verificado manualmente. Caso não seja comprovado, a inscrição não será validada.</p>
         </div>`:''}
         <div class="field full"><label>Forma de pagamento</label>
           <div class="radio-group" id="radio-pgto">
@@ -1458,7 +1469,7 @@ function renderPublicPagamento(){
     <div class="confirm-ico">✅</div>
     <h1>Inscrição Recebida!</h1>
     <p style="color:var(--text2);font-size:15px;margin-bottom:6px">Olá, <strong>${pubNome}</strong>! Sua inscrição em <strong>${c.nome||'nosso curso'}</strong> foi registrada.</p>
-    ${fid?`<p style="font-size:13px;color:#e2d9ff;margin-top:4px">🤝 Plano Fidelidade — será verificado manualmente</p>`:''}
+    ${fid?`<p style="font-size:13px;color:#e2d9ff;margin-top:4px">🤝 ${escH(fidNome(c))} — será verificado manualmente</p>`:''}
     <p style="margin-top:14px;font-weight:600;color:var(--text)">Finalize o pagamento para confirmar sua vaga:</p>
     ${!isCartao?`
     <div class="pix-box">
